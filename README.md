@@ -70,7 +70,7 @@ Regras:
 - Busca similar exige pelo menos um entre `nome`, `cargo` e `orgao`. Não tem paginação, volta uma página só.
 - Limite de 20 requisições por minuto por IP.
 - Consultas acima de 5 segundos são canceladas.
-- CORS liberado só para `http://localhost:8080`.
+- CORS liberado só para a origem em `CORS_ORIGIN` (padrão `http://localhost:8080`).
 
 Exemplo:
 

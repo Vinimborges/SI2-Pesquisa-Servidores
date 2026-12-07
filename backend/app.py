@@ -17,10 +17,27 @@ UFS = (
 TIMEOUT_CANCELAMENTO = "57014"
 
 app = Flask(__name__)
-CORS(app, resources={r"/api/*": {"origins": "http://localhost:8080"}})
-limiter = Limiter(get_remote_address, app=app, storage_uri="memory://")
+CORS(
+    app,
+    resources={
+        r"/api/*": {"origins": os.environ.get("CORS_ORIGIN", "http://localhost:8080")}
+    },
+)
+
+
+def ip_cliente():
+    # no Render o pedido chega por um proxy; o IP do visitante vem neste cabecalho
+    if os.environ.get("RENDER"):
+        return request.headers.get("CF-Connecting-IP") or get_remote_address()
+    return get_remote_address()
+
+
+limiter = Limiter(ip_cliente, app=app, storage_uri="memory://")
 engine = create_engine(
-    os.environ["DATABASE_URL"],
+    # o SQLAlchemy 2.1 usa psycopg 3 em "postgresql://"; o projeto usa psycopg2
+    os.environ["DATABASE_URL"].replace("postgresql://", "postgresql+psycopg2://", 1),
+    # o Neon suspende o banco ocioso e derruba as conexoes abertas
+    pool_pre_ping=True,
     connect_args={
         "options": "-c statement_timeout="
         + os.environ.get("STATEMENT_TIMEOUT_MS", "5000")

@@ -47,6 +47,8 @@ No `.env`:
 
 O compose monta o `DATABASE_URL` a partir dessas três. O `STATEMENT_TIMEOUT_MS` do backend é `5000` e fica no `docker-compose.yml`.
 
+A imagem do backend também compila o frontend e o serve em `/`, para publicar tudo em um único serviço. O build usa a raiz do repositório: `docker build -f backend/Dockerfile .`
+
 No frontend, a URL da API vem de `VITE_API_URL` em tempo de build. Sem ela, usa `http://localhost:5000`.
 
 ## API

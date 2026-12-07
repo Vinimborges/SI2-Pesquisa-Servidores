@@ -16,7 +16,7 @@ UFS = (
 )
 TIMEOUT_CANCELAMENTO = "57014"
 
-app = Flask(__name__)
+app = Flask(__name__, static_url_path="")
 CORS(
     app,
     resources={
@@ -133,6 +133,11 @@ def consultar(sql_fim, params, where):
         if getattr(e.orig, "pgcode", None) == TIMEOUT_CANCELAMENTO:
             raise ErroApi(504, "consulta excedeu o tempo limite")
         raise
+
+
+@app.get("/")
+def pagina():
+    return app.send_static_file("index.html")
 
 
 @app.get("/api/servidores")
